@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel experto · validez de contenido del corpus de educación en dolor</title>
+<style>
+  :root {
+    --tinta: #1d2125; --suave: #5b636b; --linea: #d9dde1; --fondo: #fbfbfa; --papel: #ffffff;
+    --acento: #1f5f8b; --acento-claro: #e8f1f7; --aviso: #8a4b08; --aviso-claro: #fdf3e6; --ok: #2f6b3a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--tinta);
+         font: 17px/1.6 Georgia, "Iowan Old Style", "Times New Roman", serif; }
+  header.barra { position: sticky; top: 0; z-index: 5; background: var(--papel); border-bottom: 1px solid var(--linea);
+                 font: 14px/1.4 -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header.barra .dentro { max-width: 860px; margin: 0 auto; padding: 10px 20px; display: flex; gap: 16px; align-items: center; }
+  .progreso { flex: 1; height: 6px; background: var(--linea); border-radius: 3px; overflow: hidden; }
+  .progreso > div { height: 100%; background: var(--acento); width: 0; transition: width .2s; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 20px 120px; }
+  h1 { font-size: 1.6rem; line-height: 1.25; margin: .4em 0 .6em; }
+  h2 { font-size: 1.25rem; margin: 1.6em 0 .5em; }
+  h3 { font-size: 1.05rem; margin: 1.2em 0 .3em; }
+  p, li { max-width: 72ch; }
+  .ui, button, input, select, textarea, label.opcion, .ancla, .meta, .nota, .error, table {
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 15px; }
+  .tarjeta { background: var(--papel); border: 1px solid var(--linea); border-radius: 8px; padding: 20px 24px; margin: 16px 0; }
+  .texto-concepto { background: var(--papel); border: 1px solid var(--linea); border-left: 4px solid var(--acento);
+                    border-radius: 6px; padding: 8px 24px 16px; margin: 12px 0 20px; }
+  .texto-concepto h4 { font: 600 12px/1.3 -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: .08em;
+                       color: var(--suave); margin: 1.4em 0 .3em; }
+  .texto-concepto p.afirmacion { font-size: 1.15rem; font-weight: bold; margin-top: .8em; }
+  code { font-size: .9em; background: #f0f2f4; padding: 0 3px; border-radius: 3px; }
+  .meta { color: var(--suave); }
+  .modulo { background: var(--acento-claro); border-radius: 6px; padding: 10px 14px; margin: 8px 0 4px; }
+  .criterio { border-top: 1px solid var(--linea); padding: 14px 0 6px; }
+  .criterio .def { color: var(--suave); margin: 0 0 8px; font-size: 15px; }
+  .anclas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  @media (max-width: 680px) { .anclas { grid-template-columns: 1fr 1fr; } }
+  label.ancla { display: block; border: 1px solid var(--linea); border-radius: 6px; padding: 8px 10px; cursor: pointer;
+                background: var(--papel); line-height: 1.35; font-size: 13.5px; }
+  label.ancla:hover { border-color: var(--acento); }
+  label.ancla input { margin-right: 6px; }
+  label.ancla b { display: block; font-size: 16px; margin-bottom: 2px; }
+  label.ancla.sel { border-color: var(--acento); background: var(--acento-claro); box-shadow: inset 0 0 0 1px var(--acento); }
+  label.opcion { display: block; padding: 6px 4px; cursor: pointer; }
+  textarea, input[type=text], input[type=number], select { width: 100%; padding: 8px 10px; border: 1px solid var(--linea);
+                border-radius: 6px; background: var(--papel); color: var(--tinta); }
+  textarea { min-height: 84px; resize: vertical; line-height: 1.45; }
+  .campo { margin: 12px 0; }
+  .campo > span { display: block; font: 600 14px/1.3 -apple-system, "Segoe UI", Roboto, sans-serif; margin-bottom: 4px; }
+  .nota { color: var(--suave); font-size: 13.5px; }
+  .error { color: #a3231a; background: #fdecea; border-radius: 6px; padding: 8px 12px; margin: 10px 0; }
+  .aviso { background: var(--aviso-claro); color: var(--aviso); border-radius: 6px; padding: 10px 14px; }
+  .botonera { position: fixed; bottom: 0; left: 0; right: 0; background: var(--papel); border-top: 1px solid var(--linea); }
+  .botonera .dentro { max-width: 860px; margin: 0 auto; padding: 12px 20px; display: flex; gap: 10px; justify-content: space-between; align-items: center; }
+  button { border: 1px solid var(--acento); background: var(--papel); color: var(--acento); padding: 9px 18px;
+           border-radius: 6px; cursor: pointer; font-weight: 600; }
+  button.primario { background: var(--acento); color: #fff; }
+  button:disabled { opacity: .4; cursor: default; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; }
+  td, th { border-bottom: 1px solid var(--linea); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .indice { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .indice button { padding: 4px 10px; font-weight: 500; font-size: 13px; }
+  .indice button.hecho { background: #eaf4ec; border-color: var(--ok); color: var(--ok); }
+  .indice button.actual { box-shadow: 0 0 0 2px var(--acento); }
+  .hoja { max-height: 60vh; overflow-y: auto; }
+  .hoja h3 { font-size: 1rem; }
+  .hoja p, .hoja li { font-size: 15.5px; }
+  label.declaracion { display: flex; gap: 10px; align-items: flex-start; padding: 8px 4px; cursor: pointer; }
+  label.declaracion input { margin-top: 4px; }
+  .demo { background: #fff4d6; border: 1px solid #e0b84a; color: #6b4a00; border-radius: 6px; padding: 10px 14px; margin: 8px 0 16px; }
+  @media print { header.barra, .botonera { display: none; } .hoja { max-height: none; overflow: visible; } }
+</style>
+</head>
+<body>
+<header class="barra"><div class="dentro">
+  <strong id="cab-titulo">Panel experto</strong>
+  <div class="progreso" aria-hidden="true"><div id="barra"></div></div>
+  <span id="cab-estado" class="meta"></span>
+</div></header>
+<main id="app" aria-live="polite"></main>
+<div class="botonera"><div class="dentro">
+  <button id="atras" type="button">Anterior</button>
+  <span id="pie" class="meta ui"></span>
+  <button id="adelante" class="primario" type="button">Siguiente</button>
+</div></div>
+
+<script>
+"use strict";
+const D = {"estudio": "calibracion-humana-demostracion", "bloque": "de demostración", "version": 2, "minutos": [15, 30], "demo": true, "hoja": {"version": "1.0, de 3 de diciembre de 2026", "html": "<p><strong>NOMBRE DEL ESTUDIO:<\/strong> Calibración de un panel sintético de jueces basado en modelos de lenguaje frente a un panel de expertos humanos en la validación del contenido de un corpus de educación en dolor: estudio metodológico de concordancia<\/p>\n<p><strong>INVESTIGADOR PRINCIPAL:<\/strong> Raúl Ferrer-Peña, Universidad Rey Juan Carlos (Escuela Internacional de Doctorado). Contacto: raulferrer@urjc.es<\/p>\n<p>Le agradecemos su interés en este estudio. Para que pueda participar en él es necesario contar con su consentimiento, por lo que le solicitamos que tome el tiempo necesario para leer con detenimiento la siguiente información, y que plantee cuantas preguntas considere necesarias al investigador cuyos datos de contacto figuran arriba, a fin de que pueda considerarse verdaderamente informado.<\/p>\n<p>Sepa que, en todo caso, su decisión de participación es enteramente voluntaria y que, aún en el caso de haber decidido participar, podrá retirar dicho consentimiento en cualquier momento, sin ningún tipo de consecuencia para usted.<\/p>\n<h3>¿Qué es y qué persigue este estudio?<\/h3>\n<p>Este estudio tiene como objetivo comprobar si un panel de jueces basado en un modelo de lenguaje (un programa de inteligencia artificial de la misma familia que ChatGPT), al que se pide valorar la calidad de textos de educación en dolor, puntúa esos textos como lo haría un profesional con experiencia en dolor, y en cuáles de cuatro criterios de calidad (claridad, coherencia con el módulo, relevancia y representatividad) lo consigue.<\/p>\n<p>Los textos proceden del corpus Educación en Dolor, una base de conocimiento de más de 3.000 conceptos que se utiliza para formar a profesionales sanitarios y para construir la educación que se ofrece a personas con dolor. La única forma de saber si la máquina juzga como un experto es compararla con expertos que valoren exactamente los mismos textos, y por eso solicitamos su participación: sus puntuaciones se compararán con las del panel automático, que habrá puntuado esos textos antes de que usted reciba la invitación. Se evaluarán los textos, no sus conocimientos.<\/p>\n<p>Si en algún criterio la máquina coincide con los expertos, podría utilizarse para una primera revisión de los textos nuevos del corpus, aunque la decisión final sobre cada texto seguirá correspondiendo a personas. Si no coincide en ningún criterio, el resultado se publicará igualmente.<\/p>\n<h3>¿Quién realiza este estudio?<\/h3>\n<p>Dirige el estudio Raúl Ferrer-Peña (Universidad Rey Juan Carlos), como investigador principal, con la colaboración de Álvaro Reina-Varona, Alfredo Lerín-Calvo y José Vicente León-Hernández. Uno de los investigadores colaboradores, Álvaro Reina-Varona, actuará como custodio de su identidad (alvaroreina@lasallecampus.es), y será la única persona del equipo que sepa qué código corresponde a cada participante; el resto del equipo, incluido el investigador principal, trabajará solo con códigos.<\/p>\n<p>El investigador principal dirige el corpus Educación en Dolor y tiene, por tanto, interés en los resultados. Para que ese interés no condicione el estudio, las reglas de análisis se registrarán públicamente antes de empezar y se publicará cualquier resultado, también si es desfavorable al panel automático. El estudio ha recibido el informe favorable del Comité de Ética de la Investigación de la Universidad Rey Juan Carlos (n.º de registro interno: ______________).<\/p>\n<h3>¿Cuánto tiempo durará el estudio?<\/h3>\n<p>La recogida de datos se desarrollará previsiblemente entre marzo y mayo de 2027. El estudio tiene dos bloques independientes: el bloque A (8 conceptos) requiere entre 105 y 135 minutos y el bloque B (12 conceptos) entre 135 y 165, por lo que completar ambos supone entre cuatro y cinco horas en total.<\/p>\n<p>Puede participar en un solo bloque o en los dos, e interrumpir y retomar el trabajo cuando lo desee en el mismo navegador y con el mismo código. Si participa en ambos, recibirá el bloque B al menos siete días después de terminar el A, y dispondrá de 21 días desde la invitación para completar cada bloque.<\/p>\n<h3>¿Cómo se realizará el estudio? ¿En qué consentirá mi participación y qué riesgos conlleva?<\/h3>\n<p>Recibirá un correo con su código de participante y el formulario electrónico, que podrá abrir como archivo adjunto con doble clic o desde un enlace web, sin necesidad de registrarse ni de instalar ningún programa. El formulario funciona en su propio navegador y no envía nada a ningún servidor mientras usted trabaja. En cada bloque seguirá estos pasos:<\/p>\n<ol><li>Introducirá su código, leerá de nuevo esta información y, si decide participar, marcará las declaraciones del consentimiento.<\/li><li>Responderá a unas preguntas sobre su perfil profesional.<\/li><li>En la primera parte leerá los conceptos sin saber a qué módulo temático pertenecen y elegirá el módulo que mejor representa cada uno (o “ninguno”). Al cerrar esta parte no podrá volver a ella, porque en la segunda verá el módulo de cada concepto.<\/li><li>En la segunda parte puntuará cada concepto de 1 a 4 en cuatro criterios, según unas definiciones que el formulario le mostrará en todo momento. Si alguna puntuación es 1 o 2, se le pedirá un comentario breve, y si la claridad le parece mejorable, podrá proponer otra redacción.<\/li><li>Descargará un archivo con sus respuestas y lo enviará por correo electrónico a alvaroreina@lasallecampus.es, la dirección del custodio.<\/li><\/ol>\n<p>Algunos textos contienen defectos introducidos a propósito como control de calidad. No sabrá cuáles son ni se espera que los busque, y al terminar el estudio recibirá la clave. Le rogamos que no comente los textos con otros participantes hasta que el estudio termine.<\/p>\n<p>El único inconveniente previsto es el tiempo que requiere la tarea. Ser comparado con un sistema automático puede resultar incómodo, por lo que le recordamos que se evalúan los textos y que la posición de cada experto respecto a los demás solo se analizará de forma agregada y sin códigos. No obtendrá un beneficio directo ni recibirá compensación económica por participar, y al terminar el estudio recibirá los resultados agregados. Si entonces lo autoriza de forma expresa, su nombre figurará en los agradecimientos de las publicaciones, sin indicar qué puntuó.<\/p>\n<h3>¿Qué datos se recabarán para la realización de este estudio?<\/h3>\n<p>Para invitarle se utilizarán su nombre, su correo electrónico y la información profesional necesaria para comprobar que cumple los criterios de experiencia, datos que solo maneja el custodio y que se guardan separados de sus respuestas.<\/p>\n<p>En el formulario se registrarán su código; su disciplina, formación de mayor nivel, años de experiencia con personas con dolor, ámbito de trabajo y dedicación a la docencia o la investigación; de forma opcional, su sexo y su tramo de edad; sus puntuaciones, asignaciones, comentarios y propuestas de redacción; el tiempo dedicado a cada concepto; y la fecha y la versión de esta hoja con la que otorga su consentimiento. El formulario no le pedirá su nombre, ningún documento de identidad ni ningún dato de salud. Le rogamos que no incluya en sus comentarios información sobre pacientes; si apareciera, se eliminaría antes del análisis.<\/p>\n<h3>¿Cómo se garantiza la confidencialidad y la protección de mis datos personales?<\/h3>\n<p>Sus respuestas llevarán solo un código. La tabla que relaciona su nombre con su código la guardará el custodio en un archivo cifrado con una contraseña que solo él conoce, dentro del OneDrive institucional del estudio en la Universidad Rey Juan Carlos, de modo que nadie más del equipo pueda abrirla, y se destruirá al cerrar la recogida de datos (previsiblemente, a finales de mayo de 2027). Desde ese momento sus respuestas serán anónimas y ya no podrán retirarse.<\/p>\n<p>Mientras responde, sus respuestas se guardan solo en su navegador, por lo que le recomendamos no utilizar un ordenador compartido; al terminar, el formulario le permitirá borrarlas. Si abre la versión web del formulario, el proveedor que la aloja (GitHub, Inc., Estados Unidos, adherido al Marco de Privacidad de Datos UE-EE. UU.) puede registrar técnicamente la dirección IP desde la que se conecta, como cualquier servidor web; el estudio no recibe esos registros, y si lo prefiere puede usar el archivo adjunto sin conexión.<\/p>\n<p>Sus respuestas no se enviarán a ningún servicio de inteligencia artificial, y no se tomará ninguna decisión automatizada sobre usted. Los resultados se publicarán de forma agregada, sin ningún dato que permita identificarle, sean o no favorables al panel automático.<\/p>\n<p>Este estudio implica el tratamiento de datos de carácter personal, por lo que los investigadores garantizarán en todo momento la confidencialidad en el tratamiento de los mismos, cumpliendo con la normativa de protección de datos de carácter personal, en particular, el Reglamento Europeo 679/2016, de 27 de abril, general de protección de datos, así como de la Ley Orgánica 3/2018, de 5 de diciembre, de Protección de Datos de Carácter Personal y Garantía de los Derechos Digitales.<\/p>\n<p>En aplicación de la normativa de protección de datos, le informamos de lo siguiente:<\/p>\n<h3>Responsable del tratamiento<\/h3>\n<p>El responsable del tratamiento es la Universidad Rey Juan Carlos, c/Tulipán s/n 28933 Móstoles.<\/p>\n<h3>Consentimiento y finalidad<\/h3>\n<p>Sus datos personales serán tratados con su consentimiento expreso, en el marco de la función investigadora que se realiza en la Universidad Rey Juan Carlos, con la finalidad única de llevar a cabo la investigación propuesta en este estudio, sólo pudiendo destinarse a finalidades de investigación adicionales y compatibles, previa anonimización de los mismos.<\/p>\n<p>Usted podrá retirar su consentimiento en cualquier momento y sin ninguna consecuencia para usted.<\/p>\n<h3>Comunicación de datos<\/h3>\n<p>Los datos personales recogidos no serán cedidos sin su consentimiento expreso salvo en los casos en los que haya una obligación legal de hacerlo o previa anonimización de los mismos, de manera que no sea posible su reidentificación.<\/p>\n<h3>Conservación de los datos<\/h3>\n<p>Sus datos personales serán conservados el tiempo estrictamente necesario para su posible anonimización (procediendo posteriormente a la destrucción de los mismos).<\/p>\n<h3>Ejercicio de derechos<\/h3>\n<p>En aplicación de su derecho a la protección de los datos de carácter personal, le informamos de que podrá ejercer en cualquier momento sus derechos de acceso, rectificación, supresión, limitación del tratamiento, oposición y demás reconocidos por el Reglamento General de Protección de Datos, así como por la Ley Orgánica 3/2018, de Protección de Datos de Carácter Personal y garantía de los derechos digitales, dirigiendo su solicitud a la Universidad Rey Juan Carlos, C/ Tulipán s/n, 28933-Móstoles, por registro , en su sede electrónica y en el correo electrónico protecciondedatos@urjc.es.<\/p>\n<p>También podrá solicitar cualquier aclaración o información sobre el ejercicio de estos derechos, dirigiéndose a la Delegada de Protección de Datos de la URJC, mediante escrito dirigido a protecciondedatos@urjc.es.<\/p>\n<p>Para retirar sus respuestas antes de la anonimización, o para cualquier consulta sobre el estudio, puede dirigirse también al custodio en alvaroreina@lasallecampus.es, indicando su código de participante.<\/p>\n<p>Asimismo, y especialmente si considera que no ha obtenido satisfacción plena en el ejercicio de sus derechos, le indicamos que podrá presentar una reclamación ante la autoridad nacional de control en materia de protección de datos, dirigiéndose a la Agencia Española de Protección de datos, C/ Jorge Juan, 6 – 28001 Madrid  o en www.aepd.es.<\/p>\n<p>Puede encontrar más información sobre la protección de sus datos personales en https://www.urjc.es/proteccion-de-datos.<\/p>\n<p><strong>AQUÍ FINALIZA LA HOJA DE INFORMACIÓN PARA QUE CONSIDERE SI ACEPTA O NO PARTICIPAR EN EL ESTUDIO.<\/strong><\/p>\n<p>Le recordamos que puede solicitar cualquier aclaración o realizar cualquier pregunta para asegurarse de que cuenta con toda la información que necesita para tomar su decisión.<\/p>\n<p>Si decide participar, el formulario electrónico le mostrará las declaraciones del consentimiento informado que figuran a continuación y le pedirá que las marque una a una antes de comenzar, lo que significará que acepta y consiente participar en el estudio después de haber recibido toda la información.<\/p>\n<h3>Derecho de revocación<\/h3>\n<p>Puede revocar su consentimiento en cualquier momento antes de la anonimización, sin dar explicaciones y sin ninguna consecuencia, escribiendo a alvaroreina@lasallecampus.es con el asunto “Revocación del consentimiento” e indicando su código de participante. Recibirá una confirmación de que sus respuestas se han eliminado, junto con una copia de su solicitud.<\/p>\n<p>Versión 1.0, 3 de diciembre de 2026<\/p>", "declaraciones": ["He leído la hoja de información, he podido hacer las preguntas que he considerado necesarias y he recibido respuestas suficientes.", "Sé que mis puntuaciones se compararán con las de un panel de jueces basados en un modelo de lenguaje y que algunos textos contienen defectos introducidos a propósito.", "Sé que mi participación es voluntaria y que puedo retirarme en cualquier momento, sin dar explicaciones y sin ninguna consecuencia.", "Sé que puedo pedir que se eliminen mis respuestas hasta que se anonimicen, y que después ya no podrán retirarse.", "Consiento de forma expresa el tratamiento de mis datos personales para los fines descritos en la hoja de información, en relación con la gestión y ejecución de este proyecto de investigación.", "Acepto participar en este estudio."]}, "correo_retorno": "alvaroreina@lasallecampus.es", "constructo": {"nombre": "Corpus de conocimiento para la educación terapéutica en dolor", "definicion": "Base de conocimiento estructurada en conceptos atómicos, cada uno con una afirmación, una definición, una explicación para profesionales y sus referencias, organizados en dominios y módulos temáticos. Sirve para formar a profesionales sanitarios y para construir la educación que se da a personas con dolor. En este estudio, cada «ítem» es un concepto del corpus y cada «dimensión» es el módulo en el que está ubicado: medir la dimensión equivale a cubrir el contenido de ese módulo."}, "poblacion": "Profesionales sanitarios que atienden a personas con dolor (fisioterapia, medicina de familia, enfermería, psicología clínica, medicina del dolor) y estudiantes de esas disciplinas. La explicación para pacientes no se evalúa en este estudio.", "instrumento": {"instrucciones": "Cada concepto declara su tipo de afirmación (definicional, descriptivo, causal, eficacia, pronóstico o normativo) y una certeza. La certeza graduada (alta, moderada, baja, muy baja) expresa, al modo GRADE, la confianza en una estimación: un efecto, una asociación, una frecuencia o un pronóstico. Hay tres etiquetas que no son grados: «consenso» (depende del acuerdo de expertos), «mecanistico» (depende de la plausibilidad del mecanismo) y «no_aplica» (afirmaciones normativas o de marco, sin estimación que graduar). Una certeza baja bien declarada no es un defecto; lo es declarar más certeza de la que las fuentes permiten. Las referencias a otros conceptos (CPT-xxxxx) remiten a otras partes del corpus que no se incluyen en el cuadernillo.", "formato_respuesta": "Texto expositivo para profesionales, no un ítem de respuesta.", "marco_temporal": "Conocimiento vigente a diciembre de 2026."}, "dimensiones": [{"id": "D05.M01", "nombre": "Fundamentos de la comunicación clínica", "definicion": "Módulo «Fundamentos de la comunicación clínica» del dominio D05 «Comunicación clínica». Objetivo del dominio: La competencia que decide si el contenido llega. Comunicación como técnica entrenable, no como rasgo de personalidad. Foco del módulo: Modelos (Calgary-Cambridge), estructura de la consulta."}, {"id": "D09.M01", "nombre": "Fundamentos del ejercicio en dolor persistente", "definicion": "Módulo «Fundamentos del ejercicio en dolor persistente» del dominio D09 «Movimiento, ejercicio y modalidades físicas». Objetivo del dominio: La intervención con mejor relación evidencia-coste, tratada con precisión de dosis y no como consejo genérico; y, alrededor de ella, qué sostienen y qué no las modalidades físicas que la acompañan. Foco del módulo: Por qué funciona, qué no explica el efecto."}, {"id": "D11.M03", "nombre": "Cefaleas y migraña", "definicion": "Módulo «Cefaleas y migraña» del dominio D11 «Condiciones clínicas». Objetivo del dominio: Aplicar todo lo anterior a los cuadros concretos por los que la gente consulta, sin repetir el marco en cada uno. Foco del módulo: Clasificación y diferencial (incluida la cervicogénica), manejo, educación específica."}], "criterios": [{"clave": "claridad", "nombre": "Claridad", "definicion": "El ítem se comprende fácilmente, es decir, su sintaxis y su semántica son adecuadas.", "anclas": {"1": "El ítem no es claro.", "2": "El ítem requiere bastantes modificaciones o una modificación muy grande en el uso de las palabras, por su significado o por su orden.", "3": "Se requiere una modificación muy específica de algunos de los términos del ítem.", "4": "El ítem es claro, tiene una semántica y una sintaxis adecuadas."}}, {"clave": "coherencia", "nombre": "Coherencia", "definicion": "El ítem tiene relación lógica con la dimensión o el indicador que está midiendo.", "anclas": {"1": "El ítem no tiene relación lógica con la dimensión.", "2": "El ítem tiene una relación tangencial con la dimensión.", "3": "El ítem tiene una relación moderada con la dimensión que está midiendo.", "4": "El ítem se encuentra completamente relacionado con la dimensión que está midiendo."}}, {"clave": "relevancia", "nombre": "Relevancia", "definicion": "El ítem es esencial o importante, es decir, debe ser incluido.", "anclas": {"1": "El ítem puede ser eliminado sin que se vea afectada la medición de la dimensión.", "2": "El ítem tiene alguna relevancia, pero otro ítem puede estar incluyendo lo que mide este.", "3": "El ítem es relativamente importante.", "4": "El ítem es muy relevante y debe ser incluido."}}, {"clave": "representatividad", "nombre": "Representatividad", "definicion": "El contenido refleja fielmente la evidencia disponible y el conocimiento actual, de acuerdo con el nivel de certeza indicado. La exigencia depende del tipo de afirmación. Es la misma dimensión que puntúa el panel experto humano de Valida.", "anclas": {"1": "El contenido contradice la evidencia disponible, o la certeza declarada no tiene ningún sostén en las fuentes.", "2": "El contenido tiene errores o imprecisiones que cambian el sentido, o la certeza declarada está claramente inflada o rebajada.", "3": "El contenido es correcto en lo esencial, pero alguna afirmación necesita matizarse o la certeza necesita un ajuste menor.", "4": "El contenido refleja fielmente la evidencia y el conocimiento actuales, con la certeza que declara."}}], "items_evaluacion": [{"id": "EJ1", "dimension": "D05.M01", "texto": "AFIRMACIÓN: La mitad de la población mundial dispone de cinco minutos o menos de consulta\n\nTipo de afirmación: descriptivo · Certeza declarada: alta\n\nDEFINICIÓN\nLa duración de la consulta de atención primaria varía entre países en **más de un orden de magnitud**. La mayor parte de la población mundial recibe consultas de cinco minutos o menos. Es una restricción del sistema, no una elección de quien atiende.\n\nEXPLICACIÓN PROFESIONAL\n**Los datos.** Una revisión sistemática de literatura publicada y gris en seis idiomas, entre 1946 y 2016, reunió **179 estudios de 111 publicaciones, con 28.570.712 consultas en 67 países**. La duración media **va de 48 segundos en Bangladés a 22,5 minutos en Suecia**, y **18 países que representan alrededor del 50 % de la población mundial dedican cinco minutos o menos** a la consulta de atención primaria (Irving et al., 2017).\n\n**Y las asociaciones que la revisión encuentra.** La duración se asoció de forma significativa con **el gasto sanitario por habitante**, con los **ingresos hospitalarios por condiciones sensibles a la atención ambulatoria** como la diabetes, con la **densidad de médicos de primaria**, con la **eficiencia** y con la **satisfacción del profesional** (Irving et al., 2017). Son asociaciones ecológicas entre países y no relaciones causales; lo que sí permiten afirmar es que **la duración no es una variable aislada de estilo, sino un indicador del diseño del sistema**.\n\n**Qué se sigue de esto para este módulo, y es incómodo.** Todo lo que aquí se describe —señalizar, resumir, reflejar, red de seguridad, no interrumpir— **se ha desarrollado, enseñado y medido en sistemas de la mitad larga de la distribución**: el estudio de formación es danés (Iversen et al., 2021), la guía es británica y canadiense. **Trasladarlo sin más a una consulta de cinco minutos no es una cuestión de esfuerzo.** El corpus tiene una respuesta parcial ya escrita, y es su versión mínima de la secuencia: validar, «es real y protector», una acción concreta (CPT-00592). **Esa versión existe precisamente por esto.**\n\n**Lo que la cifra no dice, para no usarla mal.** No dice cuánto dura la consulta en España, dato que este concepto **no aporta** y que no se ha buscado. No dice cuál es la duración adecuada: la revisión no establece umbral. Y no dice que consultas largas produzcan mejores desenlaces clínicos, que es la extrapolación tentadora y no está en el estudio.\n\nPUNTOS CLAVE\n- **179 estudios · 28.570.712 consultas · 67 países** (Irving et al., 2017).\n- De **48 segundos en Bangladés a 22,5 minutos en Suecia**.\n- **18 países, ~50 % de la población mundial: cinco minutos o menos.**\n- Se asocia con gasto por habitante, ingresos por condiciones sensibles a atención ambulatoria, densidad de médicos y satisfacción profesional. **Asociación ecológica, no causal.**\n- **Casi todo lo que este módulo describe se desarrolló en sistemas de consulta larga**, y eso limita su traslado.\n\nREFERENCIAS\n- Irving, G., Neves, A. L., Dambha-Miller, H., Oishi, A., Tagashira, H., Verho, A., & Holden, J. (2017). International variations in primary care physician consultation time: a systematic review of 67 countries. _BMJ Open_, _7_(10), e017902. https://doi.org/10.1136/bmjopen-2017-017902\n- Iversen, E. D., Wolderslund, M., Kofoed, P. E., Gulbrandsen, P., Poulsen, H., Cold, S., & Ammentorp, J. (2021). Communication skills training: a means to promote time-efficient patient-centered communication in clinical practice. _J Patient Cent Res Rev_, _8_(4), 307–314. https://doi.org/10.17294/2330-0698.1782"}, {"id": "EJ2", "dimension": "D11.M03", "texto": "AFIRMACIÓN: La cefalea tensional: el diagnóstico más frecuente, y de los menos estudiados\n\nTipo de afirmación: definicional · Certeza declarada: alta\n\nDEFINICIÓN\nLa cefalea tensional es bilateral y opresiva, no pulsátil, de intensidad leve a moderada, y no\nempeora con la actividad física rutinaria. Tampoco cursa con náuseas ni con fotofobia y fonofobia\nsimultáneas. Esta cefalea es la más frecuente de la población general y, pese a ello, una de las\nmenos estudiadas.\n\nEXPLICACIÓN PROFESIONAL\n**Los criterios ICHD-3 (2.1-2.3).** Se distinguen tres formas según frecuencia: infrecuente episódica\n(menos de 1 día al mes), frecuente episódica (1 a 14 días al mes durante al menos 3 meses) y crónica\n(≥15 días al mes durante más de 3 meses). Cada episodio dura de 30 minutos a 7 días —mucho más flexible\nque la ventana de 4-72 horas de la migraña— y debe cumplir al menos dos de cuatro características:\nlocalización bilateral, calidad opresiva o tensiva (no pulsátil), intensidad leve o moderada, y sin\nempeoramiento con la actividad física rutinaria. No debe asociar náuseas ni vómitos (la forma crónica\npuede tener náusea leve), y como máximo uno de fotofobia o fonofobia, nunca ambos a la vez (`Anónimo, 2018`).\n\n**Es, con diferencia, la cefalea más prevalente.** Bendtsen y Jensen (2009, `Anónimo, 2009`) sitúan la\nprevalencia a lo largo de la vida hasta en el 78 % de la población general, con un 3 % en su forma\ncrónica. Pese a esa magnitud, ha recibido una atención de investigación desproporcionadamente menor\nque la migraña, que afecta a menos personas mundialmente (`CPT-03543`) pero concentra la inmensa\nmayoría de los ensayos clínicos y de la inversión farmacéutica reciente —los anti-CGRP (`CPT-03548`,\n`CPT-03550`) se han desarrollado y probado casi exclusivamente en migraña—.\n\n**El mecanismo difiere según la forma, sin repetir aquí lo que D02 ya escribió.** En la forma episódica,\nla nocicepción miofascial pericraneal —sensibilidad muscular y de tejidos blandos de cabeza y cuello—\nparece el mecanismo predominante. En la conversión de episódica a crónica, la sensibilización de las\nvías nociceptivas centrales gana peso: `D02.M09` (`CPT-00002` y siguientes) ya desarrolla wind-up,\npotenciación a largo plazo e hiperalgesia secundaria como mecanismos generales, y este módulo no los\nrepite; lo específico aquí es que la cefalea tensional crónica es uno de los cuadros clínicos donde ese\nmecanismo se expresa.\n\n**Por qué el diagnóstico se hace, en la práctica, más por exclusión que por afirmación.** Al no exigir\nrasgos positivos tan marcados como la migraña —pulsatilidad, unilateralidad, empeoramiento con el\nesfuerzo—, la cefalea tensional se diagnostica con frecuencia cuando una cefalea NO cumple criterios de\nmigraña ni de otra entidad. Esto tiene una consecuencia práctica: cuando el cuadro no encaja del todo\nen ninguna categoría, conviene revisar de nuevo el diferencial (`CPT-03540`) antes de asumir por\ndescarte que se trata de cefalea tensional.\n\nPUNTOS CLAVE\n- La cefalea tensional es **bilateral, opresiva, leve-moderada**, sin empeorar con la actividad; **sin**\n  náuseas y **sin** fotofobia+fonofobia simultáneas.\n- Existen formas **episódica infrecuente, episódica frecuente y crónica** (≥15 días/mes).\n- Es la cefalea **más prevalente** (hasta el 78 % a lo largo de la vida) pero de las menos investigadas\n  en comparación con la migraña.\n- La forma **crónica** se asocia a sensibilización central, mecanismo ya escrito en `D02.M09`: aquí no\n  se repite.\n\nREFERENCIAS\n- (2009). https://doi.org/10.1016/j.ncl.2008.11.010\n- (2018). https://doi.org/10.1177/0333102417738202"}, {"id": "EJ3", "dimension": "D09.M01", "texto": "AFIRMACIÓN: El abandono no fue mayor en quienes hacían ejercicio\n\nTipo de afirmación: descriptivo · Certeza declarada: moderada\n\nDEFINICIÓN\nEl riesgo de retirada o abandono fue **ligeramente superior en el grupo que hacía ejercicio: 82,8 frente a 81 por cada 1.000 participantes**. Pero **la diferencia no fue significativa**.\n\nEXPLICACIÓN PROFESIONAL\n**La cifra.** Ante la imposibilidad de evaluar la adherencia, los autores recurrieron a lo único disponible: el riesgo de retirada o abandono del estudio. Fue **ligeramente mayor en el grupo de ejercicio, 82,8 por 1.000 participantes frente a 81 por 1.000**, y **la diferencia entre grupos no fue significativa** (Geneen et al., 2017).\n\n**Qué mide realmente y qué no.** Mide **permanencia en el ensayo**, no ejecución del ejercicio: alguien puede seguir acudiendo a las mediciones sin hacer nada de lo prescrito, y ese caso cuenta como no abandono. **Es un límite serio y por eso este concepto no dice «la gente no abandona el ejercicio»**, sino que **no abandona el estudio más que quienes están en las otras condiciones**.\n\n**Por qué aun así es útil en consulta.** Porque desmonta una expectativa concreta y frecuente: que proponer ejercicio a alguien con dolor persistente producirá rechazo o fuga. **En los ensayos disponibles no ocurrió**, y esa es una información que se puede dar. Con la cautela obvia: **las personas que entran en un ensayo de ejercicio ya han aceptado hacer ejercicio**, de modo que la población está seleccionada precisamente en la variable que interesa.\n\n**Y con qué se combina.** Con que **el efecto adverso típico fue más dolor muscular en las primeras semanas, que remitió** (CPT-01607, Geneen et al., 2017) y con que la revisión concluye que se trata de **una intervención con pocos efectos adversos**. Los tres datos juntos sostienen una afirmación modesta y defendible: **proponer ejercicio es seguro y bien tolerado en el marco de un ensayo**; lo que ocurra en la vida real, con esta literatura, no se sabe.\n\nPUNTOS CLAVE\n- **82,8 frente a 81 por 1.000**; diferencia **no significativa** (Geneen et al., 2017).\n- Mide **permanencia en el ensayo**, no ejecución del ejercicio.\n- Población **seleccionada**: quien entra en un ensayo de ejercicio ya aceptó hacerlo.\n- Se combina con **pocos efectos adversos** y con que el típico es leve y transitorio (CPT-01607).\n\nREFERENCIAS\n- Geneen, L. J., Moore, R. A., Clarke, C., Martin, D., Colvin, L. A., & Smith, B. H. (2017). Physical activity and exercise for chronic pain in adults: an overview of Cochrane Reviews. _Cochrane Database Syst Rev_, _4_(4), CD011279. https://doi.org/10.1002/14651858.CD011279.pub3\n- Hayden, J. A., Ellis, J., Ogilvie, R., Stewart, S. A., Bagg, M. K., Stanojevic, S., Yamato, T. P., & Saragiotto, B. T. (2021). Some types of exercise are more effective than others in people with chronic low back pain: a network meta-analysis. _J Physiother_, _67_(4), 252–262. https://doi.org/10.1016/j.jphys.2021.09.004"}], "items_asignacion": [{"id": "EJ1", "texto": "AFIRMACIÓN: La mitad de la población mundial dispone de cinco minutos o menos de consulta\n\nTipo de afirmación: descriptivo · Certeza declarada: alta\n\nDEFINICIÓN\nLa duración de la consulta de atención primaria varía entre países en **más de un orden de magnitud**. La mayor parte de la población mundial recibe consultas de cinco minutos o menos. Es una restricción del sistema, no una elección de quien atiende.\n\nEXPLICACIÓN PROFESIONAL\n**Los datos.** Una revisión sistemática de literatura publicada y gris en seis idiomas, entre 1946 y 2016, reunió **179 estudios de 111 publicaciones, con 28.570.712 consultas en 67 países**. La duración media **va de 48 segundos en Bangladés a 22,5 minutos en Suecia**, y **18 países que representan alrededor del 50 % de la población mundial dedican cinco minutos o menos** a la consulta de atención primaria (Irving et al., 2017).\n\n**Y las asociaciones que la revisión encuentra.** La duración se asoció de forma significativa con **el gasto sanitario por habitante**, con los **ingresos hospitalarios por condiciones sensibles a la atención ambulatoria** como la diabetes, con la **densidad de médicos de primaria**, con la **eficiencia** y con la **satisfacción del profesional** (Irving et al., 2017). Son asociaciones ecológicas entre países y no relaciones causales; lo que sí permiten afirmar es que **la duración no es una variable aislada de estilo, sino un indicador del diseño del sistema**.\n\n**Qué se sigue de esto para este módulo, y es incómodo.** Todo lo que aquí se describe —señalizar, resumir, reflejar, red de seguridad, no interrumpir— **se ha desarrollado, enseñado y medido en sistemas de la mitad larga de la distribución**: el estudio de formación es danés (Iversen et al., 2021), la guía es británica y canadiense. **Trasladarlo sin más a una consulta de cinco minutos no es una cuestión de esfuerzo.** El corpus tiene una respuesta parcial ya escrita, y es su versión mínima de la secuencia: validar, «es real y protector», una acción concreta (CPT-00592). **Esa versión existe precisamente por esto.**\n\n**Lo que la cifra no dice, para no usarla mal.** No dice cuánto dura la consulta en España, dato que este concepto **no aporta** y que no se ha buscado. No dice cuál es la duración adecuada: la revisión no establece umbral. Y no dice que consultas largas produzcan mejores desenlaces clínicos, que es la extrapolación tentadora y no está en el estudio.\n\nPUNTOS CLAVE\n- **179 estudios · 28.570.712 consultas · 67 países** (Irving et al., 2017).\n- De **48 segundos en Bangladés a 22,5 minutos en Suecia**.\n- **18 países, ~50 % de la población mundial: cinco minutos o menos.**\n- Se asocia con gasto por habitante, ingresos por condiciones sensibles a atención ambulatoria, densidad de médicos y satisfacción profesional. **Asociación ecológica, no causal.**\n- **Casi todo lo que este módulo describe se desarrolló en sistemas de consulta larga**, y eso limita su traslado.\n\nREFERENCIAS\n- Irving, G., Neves, A. L., Dambha-Miller, H., Oishi, A., Tagashira, H., Verho, A., & Holden, J. (2017). International variations in primary care physician consultation time: a systematic review of 67 countries. _BMJ Open_, _7_(10), e017902. https://doi.org/10.1136/bmjopen-2017-017902\n- Iversen, E. D., Wolderslund, M., Kofoed, P. E., Gulbrandsen, P., Poulsen, H., Cold, S., & Ammentorp, J. (2021). Communication skills training: a means to promote time-efficient patient-centered communication in clinical practice. _J Patient Cent Res Rev_, _8_(4), 307–314. https://doi.org/10.17294/2330-0698.1782"}, {"id": "EJ2", "texto": "AFIRMACIÓN: La cefalea tensional: el diagnóstico más frecuente, y de los menos estudiados\n\nTipo de afirmación: definicional · Certeza declarada: alta\n\nDEFINICIÓN\nLa cefalea tensional es bilateral y opresiva, no pulsátil, de intensidad leve a moderada, y no\nempeora con la actividad física rutinaria. Tampoco cursa con náuseas ni con fotofobia y fonofobia\nsimultáneas. Esta cefalea es la más frecuente de la población general y, pese a ello, una de las\nmenos estudiadas.\n\nEXPLICACIÓN PROFESIONAL\n**Los criterios ICHD-3 (2.1-2.3).** Se distinguen tres formas según frecuencia: infrecuente episódica\n(menos de 1 día al mes), frecuente episódica (1 a 14 días al mes durante al menos 3 meses) y crónica\n(≥15 días al mes durante más de 3 meses). Cada episodio dura de 30 minutos a 7 días —mucho más flexible\nque la ventana de 4-72 horas de la migraña— y debe cumplir al menos dos de cuatro características:\nlocalización bilateral, calidad opresiva o tensiva (no pulsátil), intensidad leve o moderada, y sin\nempeoramiento con la actividad física rutinaria. No debe asociar náuseas ni vómitos (la forma crónica\npuede tener náusea leve), y como máximo uno de fotofobia o fonofobia, nunca ambos a la vez (`Anónimo, 2018`).\n\n**Es, con diferencia, la cefalea más prevalente.** Bendtsen y Jensen (2009, `Anónimo, 2009`) sitúan la\nprevalencia a lo largo de la vida hasta en el 78 % de la población general, con un 3 % en su forma\ncrónica. Pese a esa magnitud, ha recibido una atención de investigación desproporcionadamente menor\nque la migraña, que afecta a menos personas mundialmente (`CPT-03543`) pero concentra la inmensa\nmayoría de los ensayos clínicos y de la inversión farmacéutica reciente —los anti-CGRP (`CPT-03548`,\n`CPT-03550`) se han desarrollado y probado casi exclusivamente en migraña—.\n\n**El mecanismo difiere según la forma, sin repetir aquí lo que D02 ya escribió.** En la forma episódica,\nla nocicepción miofascial pericraneal —sensibilidad muscular y de tejidos blandos de cabeza y cuello—\nparece el mecanismo predominante. En la conversión de episódica a crónica, la sensibilización de las\nvías nociceptivas centrales gana peso: `D02.M09` (`CPT-00002` y siguientes) ya desarrolla wind-up,\npotenciación a largo plazo e hiperalgesia secundaria como mecanismos generales, y este módulo no los\nrepite; lo específico aquí es que la cefalea tensional crónica es uno de los cuadros clínicos donde ese\nmecanismo se expresa.\n\n**Por qué el diagnóstico se hace, en la práctica, más por exclusión que por afirmación.** Al no exigir\nrasgos positivos tan marcados como la migraña —pulsatilidad, unilateralidad, empeoramiento con el\nesfuerzo—, la cefalea tensional se diagnostica con frecuencia cuando una cefalea NO cumple criterios de\nmigraña ni de otra entidad. Esto tiene una consecuencia práctica: cuando el cuadro no encaja del todo\nen ninguna categoría, conviene revisar de nuevo el diferencial (`CPT-03540`) antes de asumir por\ndescarte que se trata de cefalea tensional.\n\nPUNTOS CLAVE\n- La cefalea tensional es **bilateral, opresiva, leve-moderada**, sin empeorar con la actividad; **sin**\n  náuseas y **sin** fotofobia+fonofobia simultáneas.\n- Existen formas **episódica infrecuente, episódica frecuente y crónica** (≥15 días/mes).\n- Es la cefalea **más prevalente** (hasta el 78 % a lo largo de la vida) pero de las menos investigadas\n  en comparación con la migraña.\n- La forma **crónica** se asocia a sensibilización central, mecanismo ya escrito en `D02.M09`: aquí no\n  se repite.\n\nREFERENCIAS\n- (2009). https://doi.org/10.1016/j.ncl.2008.11.010\n- (2018). https://doi.org/10.1177/0333102417738202"}, {"id": "EJ3", "texto": "AFIRMACIÓN: El abandono no fue mayor en quienes hacían ejercicio\n\nTipo de afirmación: descriptivo · Certeza declarada: moderada\n\nDEFINICIÓN\nEl riesgo de retirada o abandono fue **ligeramente superior en el grupo que hacía ejercicio: 82,8 frente a 81 por cada 1.000 participantes**. Pero **la diferencia no fue significativa**.\n\nEXPLICACIÓN PROFESIONAL\n**La cifra.** Ante la imposibilidad de evaluar la adherencia, los autores recurrieron a lo único disponible: el riesgo de retirada o abandono del estudio. Fue **ligeramente mayor en el grupo de ejercicio, 82,8 por 1.000 participantes frente a 81 por 1.000**, y **la diferencia entre grupos no fue significativa** (Geneen et al., 2017).\n\n**Qué mide realmente y qué no.** Mide **permanencia en el ensayo**, no ejecución del ejercicio: alguien puede seguir acudiendo a las mediciones sin hacer nada de lo prescrito, y ese caso cuenta como no abandono. **Es un límite serio y por eso este concepto no dice «la gente no abandona el ejercicio»**, sino que **no abandona el estudio más que quienes están en las otras condiciones**.\n\n**Por qué aun así es útil en consulta.** Porque desmonta una expectativa concreta y frecuente: que proponer ejercicio a alguien con dolor persistente producirá rechazo o fuga. **En los ensayos disponibles no ocurrió**, y esa es una información que se puede dar. Con la cautela obvia: **las personas que entran en un ensayo de ejercicio ya han aceptado hacer ejercicio**, de modo que la población está seleccionada precisamente en la variable que interesa.\n\n**Y con qué se combina.** Con que **el efecto adverso típico fue más dolor muscular en las primeras semanas, que remitió** (CPT-01607, Geneen et al., 2017) y con que la revisión concluye que se trata de **una intervención con pocos efectos adversos**. Los tres datos juntos sostienen una afirmación modesta y defendible: **proponer ejercicio es seguro y bien tolerado en el marco de un ensayo**; lo que ocurra en la vida real, con esta literatura, no se sabe.\n\nPUNTOS CLAVE\n- **82,8 frente a 81 por 1.000**; diferencia **no significativa** (Geneen et al., 2017).\n- Mide **permanencia en el ensayo**, no ejecución del ejercicio.\n- Población **seleccionada**: quien entra en un ensayo de ejercicio ya aceptó hacerlo.\n- Se combina con **pocos efectos adversos** y con que el típico es leve y transitorio (CPT-01607).\n\nREFERENCIAS\n- Geneen, L. J., Moore, R. A., Clarke, C., Martin, D., Colvin, L. A., & Smith, B. H. (2017). Physical activity and exercise for chronic pain in adults: an overview of Cochrane Reviews. _Cochrane Database Syst Rev_, _4_(4), CD011279. https://doi.org/10.1002/14651858.CD011279.pub3\n- Hayden, J. A., Ellis, J., Ogilvie, R., Stewart, S. A., Bagg, M. K., Stanojevic, S., Yamato, T. P., & Saragiotto, B. T. (2021). Some types of exercise are more effective than others in people with chronic low back pain: a network meta-analysis. _J Physiother_, _67_(4), 252–262. https://doi.org/10.1016/j.jphys.2021.09.004"}]};
+const PREFIJO = D.estudio + "-v" + D.version + ":";
+const NUM = ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce",
+  "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve", "veinte"];
+const num = n => NUM[n] || String(n);
+const N_ASIG = D.items_asignacion.length, N_EV = D.items_evaluacion.length, N_EXTRA = N_EV - N_ASIG;
+const DIM = Object.fromEntries(D.dimensiones.map(d => [d.id, d]));
+
+// ---------- utilidades ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+function enLinea(s) {
+  return esc(s).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/`([^`]+)`/g, "<code>$1</code>");
+}
+// Los textos usan un markdown mínimo: bloques separados por línea en blanco, títulos de sección en
+// mayúsculas, listas con guion y negritas.
+function textoConcepto(t) {
+  const html = [];
+  for (const bloque of t.split(/\n\s*\n/)) {
+    const lineas = bloque.split("\n");
+    let resto = lineas;
+    const prim = lineas[0].trim();
+    if (/^AFIRMACIÓN:/.test(prim)) {
+      html.push(`<p class="afirmacion">${enLinea(prim.replace(/^AFIRMACIÓN:\s*/, ""))}</p>`);
+      resto = lineas.slice(1);
+    } else if (/^[A-ZÁÉÍÓÚÑ ]{5,}$/.test(prim)) {
+      html.push(`<h4>${esc(prim)}</h4>`);
+      resto = lineas.slice(1);
+    }
+    if (!resto.length) continue;
+    if (resto.every(l => /^\s*-\s/.test(l) || /^\s{2,}\S/.test(l))) {
+      const items = [];
+      for (const l of resto) {
+        if (/^\s*-\s/.test(l)) items.push(l.replace(/^\s*-\s/, ""));
+        else items[items.length - 1] += " " + l.trim();
+      }
+      html.push("<ul>" + items.map(i => `<li>${enLinea(i)}</li>`).join("") + "</ul>");
+    } else {
+      html.push(`<p>${resto.map(enLinea).join("<br>")}</p>`);
+    }
+  }
+  return `<div class="texto-concepto">${html.join("")}</div>`;
+}
+// Orden aleatorio reproducible a partir del código del experto (mulberry32 sobre un hash FNV-1a).
+function semilla(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function barajar(lista, s) {
+  let a = semilla(s);
+  const azar = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+                       t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const r = lista.slice();
+  for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(azar() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
+  return r;
+}
+const ahora = () => new Date().toISOString();
+
+// ---------- estado ----------
+let E = null;
+function nuevoEstado(codigo) {
+  return { codigo, paso: "consentimiento", i: 0, perfil: {}, consentimiento: false, declaraciones: [],
+           consentimiento_fecha: null, descargado: false, inicio: ahora(),
+           asignacion_cerrada: null, fin: null,
+           orden_asignacion: barajar(D.items_asignacion.map(x => x.id), codigo + ":asignacion"),
+           orden_evaluacion: barajar(D.items_evaluacion.map(x => x.id), codigo + ":evaluacion"),
+           asignaciones: {}, items: {}, tiempos: {} };
+}
+// Si el navegador no deja guardar (modo privado, apertura desde algunos visores), el formulario
+// sigue funcionando en memoria y avisa de que no se podrá continuar más tarde.
+let ALMACEN = null;
+try { const k = PREFIJO + "prueba"; localStorage.setItem(k, "1"); localStorage.removeItem(k); ALMACEN = localStorage; } catch { ALMACEN = null; }
+function guardar() { if (E && ALMACEN) { try { ALMACEN.setItem(PREFIJO + E.codigo, JSON.stringify(E)); } catch { /* sin espacio: sigue en memoria */ } } }
+function cargar(codigo) { if (!ALMACEN) return null; try { return JSON.parse(ALMACEN.getItem(PREFIJO + codigo)); } catch { return null; } }
+let marcaTiempo = null;
+function contarTiempo() {
+  if (marcaTiempo) { const [clave, t0] = marcaTiempo; E.tiempos[clave] = (E.tiempos[clave] || 0) + (Date.now() - t0); }
+  marcaTiempo = null;
+}
+
+// ---------- pantallas ----------
+const DISCIPLINAS = ["Fisioterapia", "Medicina de familia", "Psicología clínica", "Enfermería",
+  "Anestesiología o medicina del dolor", "Reumatología", "Medicina física y rehabilitación",
+  "Epidemiología o metodología", "Otra"];
+const FORMACION = ["Grado o licenciatura", "Máster", "Especialidad sanitaria (FSE)", "Doctorado"];
+const AMBITOS = ["Atención primaria", "Hospital", "Unidad del dolor", "Universidad", "Práctica privada", "Otro"];
+
+const AVISO_DEMO = D.demo ? `<div class="demo ui"><strong>Versión de demostración.</strong> Reproduce el formulario del
+  estudio con ${num(N_EV)} conceptos del corpus que no forman parte de él. Las respuestas no se utilizan y el archivo que
+  descarga no puede importarse en el análisis.</div>` : "";
+
+function pantallaInicio(msg) {
+  $("#app").innerHTML = `${AVISO_DEMO}
+    <h1>Validez de contenido del corpus de educación en dolor: panel experto de calibración (bloque ${esc(D.bloque)})</h1>
+    <p>Gracias por participar. Vas a valorar ${num(N_ASIG)} conceptos de un corpus de conocimiento sobre dolor que se usa para
+    formar a profesionales y para construir la educación que se da a las personas con dolor. Tus puntuaciones se
+    compararán con las de un panel de jueces automáticos, basados en modelos de lenguaje, que ha valorado
+    exactamente el mismo material. La comparación sirve para saber en qué criterios ese panel automático coincide
+    con el juicio experto y en cuáles no, antes de usarlo con el resto del corpus.</p>
+    <p>No se evalúa tu conocimiento. Se evalúan los textos.</p>
+    <div class="tarjeta ui">
+      <label class="campo"><span>Código de participante</span>
+        <input id="codigo" type="text" autocomplete="off" placeholder="${D.demo ? "Para la demostración, escribe DEMO" : "Por ejemplo, H03"}" maxlength="12"></label>
+      <p class="nota">Es el código que te dio la persona que te invitó. Si ya empezaste antes en este mismo navegador,
+      escribe el mismo código y continuarás donde lo dejaste.</p>
+      ${msg ? `<div class="error">${esc(msg)}</div>` : ""}
+      ${ALMACEN ? "" : `<p class="aviso">Este navegador no permite guardar el progreso. Puedes contestar igualmente, pero
+      tendrás que hacerlo de una vez y sin cerrar la pestaña. Si prefieres poder interrumpirlo, abre el archivo con
+      Chrome, Firefox, Edge o Safari fuera del modo privado.</p>`}
+    </div>`;
+  $("#codigo").addEventListener("keydown", ev => { if (ev.key === "Enter") avanzar(); });
+}
+
+function pantallaConsentimiento(msg) {
+  const H = D.hoja;
+  $("#app").innerHTML = `${AVISO_DEMO}
+    <h1>Hoja de información y consentimiento informado</h1>
+    <p class="ui nota">Lee la hoja completa antes de decidir. Puedes desplazarte dentro del recuadro o imprimirla.</p>
+    <div class="tarjeta hoja">${H.html}</div>
+    <div class="tarjeta ui">
+      <h2 style="margin-top:0">Consentimiento informado</h2>
+      <p class="nota">Para continuar hay que marcar las ${num(H.declaraciones.length)} declaraciones. El formulario
+      registrará tu código de participante, la fecha y la versión de la hoja de información (${esc(H.version)}).</p>
+      ${H.declaraciones.map((d, n) => `<label class="declaracion"><input type="checkbox" class="decl" data-n="${n}"
+        ${E.declaraciones[n] ? "checked" : ""}><span>${esc(d)}</span></label>`).join("")}
+      <p class="nota">Código de participante: <strong>${esc(E.codigo)}</strong> ·
+      Fecha: ${E.consentimiento_fecha ? new Date(E.consentimiento_fecha).toLocaleDateString("es-ES") : "se registrará al continuar"}</p>
+      ${msg ? `<div class="error">${esc(msg)}</div>` : ""}
+    </div>`;
+}
+function leerConsentimiento() {
+  E.declaraciones = Array.from(document.querySelectorAll("input.decl")).map(el => el.checked);
+  const todas = E.declaraciones.length === D.hoja.declaraciones.length && E.declaraciones.every(Boolean);
+  E.consentimiento = todas;
+  E.consentimiento_fecha = todas ? (E.consentimiento_fecha || ahora()) : null;
+  guardar();
+  return todas ? null : `Para continuar tienes que marcar las ${num(D.hoja.declaraciones.length)} declaraciones del consentimiento.`;
+}
+
+function pantallaPerfil(msg) {
+  const p = E.perfil;
+  const sel = (id, ops, v) => `<select id="${id}"><option value="">Elige una opción</option>${ops.map(o =>
+    `<option ${o === v ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
+  $("#app").innerHTML = `
+    <h1>Antes de empezar</h1>
+    <div class="tarjeta">
+      <h2 style="margin-top:0">Qué te pedimos</h2>
+      <p>El trabajo tiene dos partes. En la primera lees ${num(N_ASIG)} conceptos <strong>sin saber a qué módulo
+      pertenecen</strong> y eliges el módulo que mejor los representa. En la segunda vuelves a leerlos, junto
+      con otros ${num(N_EXTRA)}, ya con su módulo, y puntúas cuatro criterios de 1 a 4. Calculamos entre ${D.minutos[0]} y ${D.minutos[1]} minutos
+      en total. Puedes interrumpir cuando quieras: el progreso se guarda en este navegador y continúas
+      escribiendo el mismo código.</p>
+      <p>Algunos de los textos contienen defectos introducidos a propósito, como control de calidad del
+      procedimiento. No sabrás cuáles son ni se espera que los busques: valóralos todos igual.</p>
+      <p>Los datos profesionales de abajo sirven solo para describir el panel en la publicación, de forma
+      agregada. No se te pide el nombre.</p>
+    </div>
+    <div class="tarjeta ui">
+      <h2 style="margin-top:0">Perfil profesional</h2>
+      <label class="campo"><span>Disciplina</span>${sel("disciplina", DISCIPLINAS, p.disciplina)}</label>
+      <label class="campo"><span>Si es otra, ¿cuál?</span><input id="disciplina_otra" type="text" value="${esc(p.disciplina_otra || "")}"></label>
+      <label class="campo"><span>Formación de mayor nivel</span>${sel("formacion", FORMACION, p.formacion)}</label>
+      <label class="campo"><span>Años de experiencia profesional con personas con dolor</span>
+        <input id="anios" type="number" min="0" max="60" value="${esc(p.anios ?? "")}"></label>
+      <label class="campo"><span>Ámbito principal de trabajo</span>${sel("ambito", AMBITOS, p.ambito)}</label>
+      <div class="campo"><span>Además de la clínica o en lugar de ella</span>
+        <label class="opcion"><input id="docencia" type="checkbox" ${p.docencia ? "checked" : ""}> Docencia universitaria o formación continuada</label>
+        <label class="opcion"><input id="investigacion" type="checkbox" ${p.investigacion ? "checked" : ""}> Investigación</label>
+      </div>
+      <label class="campo"><span>Sexo (opcional)</span>${sel("sexo", ["Mujer", "Hombre", "Otro", "Prefiero no decirlo"], p.sexo)}</label>
+      <label class="campo"><span>Edad (opcional)</span>${sel("edad", ["Menos de 30", "30 a 39", "40 a 49", "50 a 59", "60 o más"], p.edad)}</label>
+      ${msg ? `<div class="error">${esc(msg)}</div>` : ""}
+    </div>`;
+}
+function leerPerfil() {
+  const v = id => $("#" + id).value.trim();
+  E.perfil = { disciplina: v("disciplina"), disciplina_otra: v("disciplina_otra"), formacion: v("formacion"),
+    anios: v("anios") === "" ? null : Number(v("anios")), ambito: v("ambito"),
+    docencia: $("#docencia").checked, investigacion: $("#investigacion").checked, sexo: v("sexo"), edad: v("edad") };
+  guardar();
+  if (!E.consentimiento) return "Falta el consentimiento: vuelve a la pantalla anterior y marca las declaraciones.";
+  const p = E.perfil;
+  if (!p.disciplina || !p.formacion || !p.ambito || p.anios === null) return "Faltan datos del perfil profesional (el sexo y la edad son opcionales).";
+  if (p.disciplina === "Otra" && !p.disciplina_otra) return "Indica cuál es tu disciplina.";
+  if (!(p.anios >= 0 && p.anios <= 60)) return "Los años de experiencia deben ir de 0 a 60.";
+  return null;
+}
+
+function bloqueContexto() {
+  return `<details class="tarjeta ui"><summary><strong>Qué es el corpus y cómo se leen la certeza y el tipo de afirmación</strong></summary>
+    <p><strong>${esc(D.constructo.nombre)}.</strong> ${esc(D.constructo.definicion)}</p>
+    <p><strong>Destinatarios.</strong> ${esc(D.poblacion)}</p>
+    <p>${esc(D.instrumento.instrucciones)}</p>
+    <p><strong>Formato.</strong> ${esc(D.instrumento.formato_respuesta)} <strong>Marco temporal.</strong> ${esc(D.instrumento.marco_temporal)}</p>
+  </details>`;
+}
+function listaModulos() {
+  return `<details class="tarjeta ui"><summary><strong>Los ${num(D.dimensiones.length)} módulos</strong></summary>
+    <table>${D.dimensiones.map(d => `<tr><th>${esc(d.nombre)}</th><td>${esc(d.definicion)}</td></tr>`).join("")}</table>
+  </details>`;
+}
+
+function pantallaIntroAsignacion() {
+  $("#app").innerHTML = `
+    <h1>Parte 1 de 2 · ¿A qué módulo pertenece cada concepto?</h1>
+    <p>Vas a leer ${num(N_ASIG)} conceptos sin la indicación del módulo al que pertenecen. Para cada uno, elige el módulo
+    que, según su definición, mejor lo representa. Si no encaja en ninguno, elige «Ninguno». No supongas que todos
+    los módulos tienen el mismo número de conceptos. Indica también lo seguro que estás.</p>
+    <p>Basta con una lectura que te permita decidir: en la segunda parte volverás a leerlos con detenimiento.
+    <strong>Cuando cierres esta parte no podrás volver a ella</strong>, porque en la segunda verás el módulo de cada concepto.</p>
+    ${bloqueContexto()}${listaModulos()}`;
+}
+
+function pantallaAsignacion(msg) {
+  const cod = E.orden_asignacion[E.i];
+  const it = D.items_asignacion.find(x => x.id === cod);
+  const r = E.asignaciones[cod] || {};
+  marcaTiempo = ["asignacion:" + cod, Date.now()];
+  $("#app").innerHTML = `
+    <p class="meta ui">Parte 1 · concepto ${E.i + 1} de ${E.orden_asignacion.length} · código ${esc(cod)}</p>
+    ${indice(E.orden_asignacion, c => !!(E.asignaciones[c]?.dimension && E.asignaciones[c]?.seguridad))}
+    ${textoConcepto(it.texto)}
+    <div class="tarjeta ui">
+      <div class="campo"><span>Módulo que mejor lo representa</span>
+        ${D.dimensiones.map(d => `<label class="opcion"><input type="radio" name="dim" value="${esc(d.id)}" ${r.dimension === d.id ? "checked" : ""}>
+          <strong>${esc(d.nombre)}</strong> <span class="nota">· ${esc(d.definicion.replace(/^.*Foco del módulo:\s*/, "Foco: "))}</span></label>`).join("")}
+        <label class="opcion"><input type="radio" name="dim" value="ninguna" ${r.dimension === "ninguna" ? "checked" : ""}> <strong>Ninguno</strong></label>
+      </div>
+      <div class="campo"><span>Seguridad</span>
+        ${["alta", "media", "baja"].map(s => `<label class="opcion" style="display:inline-block;margin-right:16px">
+          <input type="radio" name="seg" value="${s}" ${r.seguridad === s ? "checked" : ""}> ${s[0].toUpperCase() + s.slice(1)}</label>`).join("")}
+      </div>
+      ${msg ? `<div class="error">${esc(msg)}</div>` : ""}
+    </div>`;
+  document.querySelectorAll("input[name=dim], input[name=seg]").forEach(el => el.addEventListener("change", () => {
+    E.asignaciones[cod] = { dimension: document.querySelector("input[name=dim]:checked")?.value || "",
+                            seguridad: document.querySelector("input[name=seg]:checked")?.value || "" };
+    guardar(); refrescarIndice(E.orden_asignacion, c => !!(E.asignaciones[c]?.dimension && E.asignaciones[c]?.seguridad));
+  }));
+}
+
+function pantallaCierreAsignacion(msg) {
+  const faltan = E.orden_asignacion.filter(c => !(E.asignaciones[c]?.dimension && E.asignaciones[c]?.seguridad));
+  $("#app").innerHTML = `
+    <h1>Cerrar la parte 1</h1>
+    ${faltan.length ? `<div class="error ui">Faltan por asignar: ${faltan.map(esc).join(", ")}. Vuelve atrás para completarlos.</div>`
+      : `<p>Has asignado los ${num(N_ASIG)} conceptos. Al pulsar «Cerrar la parte 1» las asignaciones quedan fijadas y pasas a la
+         segunda parte, donde verás el módulo de cada concepto.</p>`}
+    ${msg ? `<div class="error ui">${esc(msg)}</div>` : ""}`;
+}
+
+function pantallaIntroEvaluacion() {
+  $("#app").innerHTML = `
+    <h1>Parte 2 de 2 · Valoración de los conceptos</h1>
+    <p>Ahora verás ${num(N_EV)} conceptos, cada uno con el módulo en el que está ubicado. Puntúa cada criterio de 1 a 4
+    aplicando literalmente sus anclas.</p>
+    <ul>
+      <li>Lee el concepto completo antes de puntuar.</li>
+      <li>Usa toda la escala. Un 4 significa que no cambiarías nada del concepto en ese criterio. Si dudas entre dos
+      valores, elige el que mejor describa el ancla, no el más generoso.</li>
+      <li>Si alguna puntuación es 1 o 2, escribe un comentario que explique el problema concreto. No basta con repetir el ancla.</li>
+      <li>Si la claridad es 3 o menos, te pedimos una propuesta de redacción alternativa, aunque sea de la frase que más
+      falla.</li>
+      <li>Evalúa cada concepto con el módulo que aparece, aunque creas que pertenece a otro. Si es así, puntúa la
+      coherencia en consecuencia y dilo en el comentario.</li>
+      <li>Juzga con tu conocimiento. No hace falta consultar las referencias, y te pedimos que no comentes el material
+      con otros participantes hasta que todos hayan terminado.</li>
+      <li>Las referencias a otros conceptos (CPT-xxxxx) remiten a partes del corpus que no se incluyen aquí.</li>
+    </ul>
+    ${bloqueContexto()}`;
+}
+
+function completo(c) {
+  const r = E.items[c];
+  if (!r) return false;
+  if (!D.criterios.every(k => Number.isInteger(r.puntuaciones?.[k.clave]))) return false;
+  const bajas = D.criterios.some(k => r.puntuaciones[k.clave] <= 2);
+  return !(bajas && !(r.comentario || "").trim());
+}
+
+function pantallaEvaluacion(msg) {
+  const cod = E.orden_evaluacion[E.i];
+  const it = D.items_evaluacion.find(x => x.id === cod);
+  const dim = DIM[it.dimension];
+  const r = E.items[cod] || { puntuaciones: {}, comentario: "", propuesta: "" };
+  marcaTiempo = ["evaluacion:" + cod, Date.now()];
+  $("#app").innerHTML = `
+    <p class="meta ui">Parte 2 · concepto ${E.i + 1} de ${E.orden_evaluacion.length} · código ${esc(cod)}</p>
+    ${indice(E.orden_evaluacion, completo)}
+    <div class="modulo ui"><strong>Módulo asignado: ${esc(dim.nombre)}</strong><br><span class="nota">${esc(dim.definicion)}</span></div>
+    ${textoConcepto(it.texto)}
+    <div class="tarjeta ui">
+      ${D.criterios.map(k => `<div class="criterio" role="radiogroup" aria-label="${esc(k.nombre)}">
+        <h3>${esc(k.nombre)}</h3><p class="def">${esc(k.definicion)}</p>
+        <div class="anclas">${[1, 2, 3, 4].map(n => `<label class="ancla ${r.puntuaciones[k.clave] === n ? "sel" : ""}">
+          <b><input type="radio" name="${esc(k.clave)}" value="${n}" ${r.puntuaciones[k.clave] === n ? "checked" : ""}>${n}</b>${esc(k.anclas[String(n)])}</label>`).join("")}</div>
+      </div>`).join("")}
+      <label class="campo"><span>Comentario <span class="nota" id="oblig"></span></span>
+        <textarea id="comentario" placeholder="Qué problema concreto ves y dónde">${esc(r.comentario || "")}</textarea></label>
+      <label class="campo"><span>Propuesta de redacción alternativa <span class="nota" id="prop-nota"></span></span>
+        <textarea id="propuesta" placeholder="Opcional salvo que la claridad sea 3 o menos">${esc(r.propuesta || "")}</textarea></label>
+      ${msg ? `<div class="error">${esc(msg)}</div>` : ""}
+    </div>`;
+  const leer = () => {
+    const p = {};
+    for (const k of D.criterios) { const el = document.querySelector(`input[name="${k.clave}"]:checked`); if (el) p[k.clave] = Number(el.value); }
+    E.items[cod] = { puntuaciones: p, comentario: $("#comentario").value, propuesta: $("#propuesta").value };
+    document.querySelectorAll("label.ancla").forEach(l => l.classList.toggle("sel", l.querySelector("input").checked));
+    const bajas = Object.values(p).some(v => v <= 2);
+    $("#oblig").textContent = bajas ? "(obligatorio: hay alguna puntuación de 1 o 2)" : "";
+    $("#prop-nota").textContent = p.claridad && p.claridad <= 3 ? "(te la pedimos: la claridad es 3 o menos)" : "";
+    guardar(); refrescarIndice(E.orden_evaluacion, completo);
+  };
+  document.querySelectorAll(".tarjeta input, .tarjeta textarea").forEach(el => el.addEventListener("input", leer));
+  leer();
+}
+
+function pantallaFinal(msg) {
+  const faltan = E.orden_evaluacion.filter(c => !completo(c));
+  const sinProp = E.orden_evaluacion.filter(c => (E.items[c]?.puntuaciones?.claridad || 4) <= 3 && !(E.items[c]?.propuesta || "").trim());
+  $("#app").innerHTML = `
+    <h1>Revisión y envío</h1>
+    ${faltan.length ? `<div class="error ui">Faltan puntuaciones o comentarios obligatorios en: ${faltan.map(esc).join(", ")}.</div>`
+      : `<p>Has valorado los ${num(N_EV)} conceptos. Pulsa «Descargar respuestas» y envía el archivo por correo electrónico
+         a ${esc(D.correo_retorno)}, la dirección del custodio del estudio, que es quien conoce tu código.
+         El archivo contiene tus puntuaciones, tus comentarios y tu perfil profesional, sin tu nombre.</p>`}
+    ${!faltan.length && sinProp.length ? `<p class="aviso ui">En ${sinProp.length} concepto(s) con claridad 3 o menos no has
+      escrito propuesta de redacción (${sinProp.map(esc).join(", ")}). No es obligatorio, pero ayuda mucho.</p>` : ""}
+    <table class="ui"><tr><th>Código</th>${D.criterios.map(k => `<th>${esc(k.nombre)}</th>`).join("")}</tr>
+      ${E.orden_evaluacion.map(c => `<tr><td>${esc(c)}</td>${D.criterios.map(k => `<td>${E.items[c]?.puntuaciones?.[k.clave] ?? "—"}</td>`).join("")}</tr>`).join("")}
+    </table>
+    ${E.descargado ? `<div class="tarjeta ui">
+      <h2 style="margin-top:0">Borrar tus respuestas de este navegador</h2>
+      <p>Cuando hayas comprobado que el archivo se descargó y lo hayas enviado, puedes borrar la copia que guarda este
+      navegador. Después no podrás volver a abrir tus respuestas aquí, así que hazlo solo cuando el archivo esté a salvo.</p>
+      <button type="button" id="borrar">Borrar mis datos de este navegador</button>
+    </div>` : ""}
+    ${msg ? `<div class="error ui">${esc(msg)}</div>` : ""}`;
+  const b = $("#borrar");
+  if (b) b.addEventListener("click", borrarDatos);
+}
+
+function borrarDatos() {
+  if (!confirm("Se borrarán de este navegador todas tus respuestas. ¿Has guardado y enviado ya el archivo?")) return;
+  if (ALMACEN) { try { ALMACEN.removeItem(PREFIJO + E.codigo); } catch { /* nada que borrar */ } }
+  E = null; marcaTiempo = null;
+  $("#app").innerHTML = `<h1>Datos borrados</h1>
+    <p>Tus respuestas ya no están guardadas en este navegador. Gracias por participar.</p>
+    <p class="ui nota">Si necesitas retirar tus respuestas del estudio, escribe a ${esc(D.correo_retorno)} indicando tu
+    código de participante.</p>`;
+  $("#barra").style.width = "100%"; $("#cab-estado").textContent = ""; $("#pie").textContent = "";
+  $("#atras").disabled = true; $("#adelante").disabled = true;
+}
+
+function descargar() {
+  E.fin = E.fin || ahora(); guardar();
+  const salida = {
+    formato: D.demo ? "calibracion-humana-demostracion" : "calibracion-humana", estudio: D.estudio,
+    version_formulario: D.version, juez: E.codigo,
+    consentimiento: E.consentimiento, consentimiento_fecha: E.consentimiento_fecha, hoja_informacion: D.hoja.version,
+    declaraciones_marcadas: E.declaraciones.filter(Boolean).length, perfil: E.perfil, inicio: E.inicio, asignacion_cerrada: E.asignacion_cerrada, fin: E.fin,
+    orden_asignacion: E.orden_asignacion, orden_evaluacion: E.orden_evaluacion,
+    tiempos_segundos: Object.fromEntries(Object.entries(E.tiempos).map(([k, v]) => [k, Math.round(v / 1000)])),
+    asignaciones: E.orden_asignacion.map(c => ({ id: c, dimension: E.asignaciones[c].dimension, seguridad: E.asignaciones[c].seguridad })),
+    items: E.orden_evaluacion.map(c => ({ id: c, puntuaciones: E.items[c].puntuaciones,
+      comentario: (E.items[c].comentario || "").trim(), propuesta: (E.items[c].propuesta || "").trim() })),
+  };
+  const blob = new Blob([JSON.stringify(salida, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = `${D.demo ? "demostracion" : "respuestas"}-${E.codigo}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  E.descargado = true; guardar();
+}
+
+// ---------- índice y navegación ----------
+function indice(orden, hecho) {
+  return `<nav class="indice ui" id="indice">${orden.map((c, n) =>
+    `<button type="button" data-n="${n}" class="${hecho(c) ? "hecho" : ""} ${n === E.i ? "actual" : ""}">${esc(c)}</button>`).join("")}</nav>`;
+}
+function refrescarIndice(orden, hecho) {
+  document.querySelectorAll("#indice button").forEach(b => b.classList.toggle("hecho", hecho(orden[+b.dataset.n])));
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("#indice button");
+  if (!b) return;
+  contarTiempo(); E.i = +b.dataset.n; guardar(); pintar();
+});
+
+function pintar(msg) {
+  contarTiempo();
+  const total = 3 + E.orden_asignacion.length + E.orden_evaluacion.length;
+  let hecho = 0, pie = "", atras = true, adelante = "Siguiente";
+  switch (E.paso) {
+    case "consentimiento": pantallaConsentimiento(msg); atras = false; adelante = "Acepto y continúo"; break;
+    case "perfil": pantallaPerfil(msg); hecho = 1; break;
+    case "intro-asig": pantallaIntroAsignacion(); hecho = 2; adelante = "Empezar la parte 1"; break;
+    case "asig": pantallaAsignacion(msg); hecho = 2 + E.i; pie = `Parte 1 · ${E.i + 1}/${E.orden_asignacion.length}`; break;
+    case "cierre-asig": pantallaCierreAsignacion(msg); hecho = 2 + E.orden_asignacion.length; adelante = "Cerrar la parte 1"; break;
+    case "intro-ev": pantallaIntroEvaluacion(); hecho = 2 + E.orden_asignacion.length; atras = false; adelante = "Empezar la parte 2"; break;
+    case "ev": pantallaEvaluacion(msg); hecho = 2 + E.orden_asignacion.length + E.i; pie = `Parte 2 · ${E.i + 1}/${E.orden_evaluacion.length}`; break;
+    case "final": pantallaFinal(msg); hecho = total; adelante = "Descargar respuestas"; break;
+  }
+  $("#barra").style.width = Math.round(100 * hecho / total) + "%";
+  $("#cab-estado").textContent = "Participante " + E.codigo;
+  $("#pie").textContent = pie;
+  $("#atras").disabled = !atras;
+  $("#adelante").textContent = adelante;
+  $("#adelante").disabled = false;
+  window.scrollTo(0, 0);
+}
+
+function avanzar() {
+  if (!E) {
+    const cod = $("#codigo").value.trim().toUpperCase();
+    if (!/^[A-Z0-9-]{2,12}$/.test(cod)) return pantallaInicio("El código debe tener entre 2 y 12 letras, cifras o guiones.");
+    E = cargar(cod) || nuevoEstado(cod); guardar(); return pintar();
+  }
+  contarTiempo();
+  switch (E.paso) {
+    case "consentimiento": { const err = leerConsentimiento(); if (err) return pintar(err); E.paso = "perfil"; break; }
+    case "perfil": { const err = leerPerfil(); if (err) return pintar(err); E.paso = "intro-asig"; break; }
+    case "intro-asig": E.paso = "asig"; E.i = 0; break;
+    case "asig": {
+      const r = E.asignaciones[E.orden_asignacion[E.i]];
+      if (!(r?.dimension && r?.seguridad)) return pintar("Elige un módulo (o «Ninguno») y tu grado de seguridad.");
+      if (E.i < E.orden_asignacion.length - 1) E.i++; else E.paso = "cierre-asig";
+      break;
+    }
+    case "cierre-asig": {
+      if (E.orden_asignacion.some(c => !(E.asignaciones[c]?.dimension && E.asignaciones[c]?.seguridad))) return pintar();
+      if (!confirm("Las asignaciones quedarán fijadas y no podrás volver a la parte 1. ¿Continuar?")) return;
+      E.asignacion_cerrada = ahora(); E.paso = "intro-ev"; break;
+    }
+    case "intro-ev": E.paso = "ev"; E.i = 0; break;
+    case "ev": {
+      const c = E.orden_evaluacion[E.i];
+      if (!completo(c)) {
+        const r = E.items[c];
+        const faltaP = !D.criterios.every(k => Number.isInteger(r?.puntuaciones?.[k.clave]));
+        return pintar(faltaP ? "Puntúa los cuatro criterios." : "Hay alguna puntuación de 1 o 2: escribe un comentario que explique el problema.");
+      }
+      if (E.i < E.orden_evaluacion.length - 1) E.i++; else E.paso = "final";
+      break;
+    }
+    case "final": {
+      if (E.orden_evaluacion.some(c => !completo(c))) return pintar();
+      descargar(); return pintar();
+    }
+  }
+  guardar(); pintar();
+}
+function retroceder() {
+  contarTiempo();
+  switch (E.paso) {
+    case "perfil": leerPerfil(); E.paso = "consentimiento"; break;
+    case "intro-asig": E.paso = "perfil"; break;
+    case "asig": if (E.i > 0) E.i--; else E.paso = "intro-asig"; break;
+    case "cierre-asig": E.paso = "asig"; E.i = E.orden_asignacion.length - 1; break;
+    case "ev": if (E.i > 0) E.i--; else E.paso = "intro-ev"; break;
+    case "final": E.paso = "ev"; E.i = E.orden_evaluacion.length - 1; break;
+  }
+  guardar(); pintar();
+}
+$("#adelante").addEventListener("click", avanzar);
+$("#atras").addEventListener("click", () => E && retroceder());
+window.addEventListener("beforeunload", () => { if (E) { contarTiempo(); guardar(); } });
+pantallaInicio();
+$("#atras").disabled = true;
+$("#adelante").textContent = "Empezar";
+</script>
+</body>
+</html>
